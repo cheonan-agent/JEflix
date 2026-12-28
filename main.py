@@ -7,6 +7,7 @@ from botocore.config import Config
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 load_dotenv(Path(__file__).with_name(".env"))
 
@@ -21,6 +22,11 @@ s3 = boto3.client(
 )
 
 app = FastAPI()
+app.mount(
+    "/imgs",
+    StaticFiles(directory=Path(__file__).with_name("imgs")),
+    name="imgs",
+)
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -55,12 +61,14 @@ def player():
     <style>
         body {{ background: #10151c; color: #f4f6fa; font: 16px system-ui; }}
         main {{ width: min(94%, 920px); margin: 7vh auto; }}
+        .logo {{ display: block; width: min(180px, 40vw); margin: 0 auto 1.5rem; }}
         video {{ width: 100%; max-height: 75vh; background: black; }}
     </style>
 </head>
 <body>
     <main>
-        <h1>JEflix 영상 Demo</h1>
+        <img class="logo" src="/imgs/jeflix.svg" alt="JEflix">
+        <h1>스트리밍 Demo</h1>
         <video controls playsinline preload="metadata">
             <source src="{escape(video_url, quote=True)}" type="video/mp4">
         </video>
